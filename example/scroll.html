@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scrolling passage · Seed Reading Pointer</title>
+<style>
+  :root { color-scheme: dark; --seed-pointer-color: #b8e7ff; }
+  body { margin: 0; background: #08141c; color: #eef7fc; font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 34rem; margin: 6vh auto; padding: 0 2.5rem; }
+  h1 { font-size: clamp(2rem, 6vw, 3rem); letter-spacing: -.045em; line-height: 1.05; }
+  #pane { height: 10.5rem; overflow-y: auto; border-block: 1px solid #354956; font: 1.5rem/1.7 Georgia, serif; }
+  #pane p { margin: .5rem 0; padding-inline-end: .5rem; }
+  mark { background: #275673; color: white; }
+  .controls { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  @media (max-width: 30rem) {
+    .controls { display: grid; grid-template-columns: 1fr 1fr; }
+  }
+  button { color: inherit; background: #162c39; font: inherit; border: 1px solid #7499af; padding: .55rem .9rem; border-radius: .75rem; }
+  :focus-visible { outline: 3px solid #efcb86; outline-offset: 3px; }
+  #hint { color: #b8e7ff; }
+  .seed-reading-pointer { box-shadow: 0 0 10px #8ddaff80; }
+</style>
+<main>
+  <h1>The lantern ferry</h1>
+  <p>Scroll inside the passage or focus it and use the arrow keys. Watch the dot
+    follow the first visible line of the highlight. Scroll to the end to hide it,
+    then back up to bring it back.</p>
+  <div id="pane" role="region" aria-label="Scrolling passage" tabindex="0">
+    <p>At dusk the ferry cast off. <mark>One by one the lanterns along the rail
+      opened like little yellow flowers.</mark> The last one stayed shut. A moth
+      tapped the glass with a wing. Somewhere below deck a bell rang twice.
+      The ferry slowed to a stop in the middle of the lake. There, just beneath
+      the surface, a whole town had turned on its lights. The last lantern
+      opened. A tiny boat slipped out and sailed down to the town.</p>
+    <p lang="ar" hidden>عند الغروب أبحرت العبّارة. <mark>تفتّحت الفوانيس على طول السياج
+      واحدًا تلو الآخر مثل أزهار صفراء صغيرة.</mark> بقي الفانوس الأخير مغلقًا. طرقت فراشة
+      الليل على زجاجه بجناحها. رنّ جرس مرتين في مكان ما تحت سطح العبّارة. تباطأت
+      العبّارة حتى توقفت في وسط البحيرة. وهناك، تحت سطح الماء مباشرة، أضاءت بلدة
+      بأكملها مصابيحها. انفتح الفانوس الأخير، فانزلق منه قارب صغير وأبحر
+      نحو البلدة في أعماق البحيرة.</p>
+  </div>
+  <div class="controls">
+    <button id="reset">Restart</button>
+    <button id="language" lang="ar">العربية</button>
+    <button id="clear">Clear</button>
+    <button id="destroy">Destroy</button>
+  </div>
+  <p id="hint" role="status"></p>
+  <p>Clear hides the dot. Destroy removes it from the page. Both leave the
+    highlight in place for comparison. Restart returns to the opening line.</p>
+</main>
+<script type="module">
+import { createReadingPointer } from "../index.js";
+
+const pane = document.querySelector("#pane");
+const [english, arabic] = pane.querySelectorAll("p");
+const language = document.querySelector("#language");
+const hint = document.querySelector("#hint");
+let pointer;
+
+function restart() {
+  pane.scrollTop = 0;
+  pointer ??= createReadingPointer(pane);
+  pointer.pointTo(pane.querySelector("p:not([hidden]) mark"));
+  hint.textContent = arabic.hidden ? "English · Right margin" : "Arabic · Left margin";
+}
+
+document.querySelector("#reset").onclick = restart;
+language.onclick = () => {
+  english.hidden = !english.hidden;
+  arabic.hidden = !english.hidden;
+  pane.dir = arabic.hidden ? "ltr" : "rtl";
+  language.lang = arabic.hidden ? "ar" : "en";
+  language.textContent = arabic.hidden ? "العربية" : "English";
+  restart();
+};
+document.querySelector("#clear").onclick = () => {
+  if (!pointer) return;
+  pointer.clear();
+  hint.textContent = "Pointer cleared.";
+};
+document.querySelector("#destroy").onclick = () => {
+  pointer?.destroy();
+  pointer = null;
+  hint.textContent = "Pointer destroyed.";
+};
+restart();
+</script>
+</html>
