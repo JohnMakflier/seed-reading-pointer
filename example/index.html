@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading between the lines · Seed Reading Pointer</title>
+<style>
+  :root { color-scheme: dark; --seed-pointer-color: #b8e7ff; }
+  body { margin: 0; background: #08141c; color: #eef7fc; font: 1rem/1.55 system-ui, sans-serif; }
+  main { max-width: 38rem; margin: 9vh auto; padding: 0 2.5rem; }
+  h1 { font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -.045em; line-height: 1.05; }
+  #text { font: 1.6rem/1.6 Georgia, serif; border-block: 1px solid #354956; padding-block: 1rem; }
+  mark { background: #275673; color: white; }
+  button { color: inherit; background: #162c39; font: inherit; border: 1px solid #7499af; padding: .7rem 1rem; border-radius: .75rem; }
+  button:focus-visible { outline: 3px solid #efcb86; outline-offset: 3px; }
+  .controls { display: flex; gap: .75rem; flex-wrap: wrap; }
+  .seed-reading-pointer { box-shadow: 0 0 10px #8ddaff80; }
+</style>
+<main>
+  <h1>Reading between the lines</h1>
+  <p id="text"></p>
+  <div class="controls">
+    <button id="next">Next clue</button>
+    <button id="language">العربية</button>
+    <button id="hide">Clear</button>
+  </div>
+  <p role="status" id="hint"></p>
+</main>
+<script type="module">
+import { createReadingPointer } from "../index.js";
+
+const text = document.querySelector("#text");
+const hint = document.querySelector("#hint");
+const pointer = createReadingPointer(text);
+const languages = [
+  {
+    lang: "en", dir: "ltr",
+    parts: ["Some", " seeds sprouted in the shade. Does that mean ", "all", " seeds grow best there?"],
+    clues: ["The observation covers part of a group.", "The question extends the claim to the entire group."],
+    next: "Next clue", clear: "Clear", language: "العربية"
+  },
+  {
+    lang: "ar", dir: "rtl",
+    parts: ["بعض", " البذور نبتت في الظل. هل يعني هذا أن ", "جميع", " البذور تنمو بشكل أفضل هناك؟"],
+    clues: ["الملاحظة تتعلق بجزء من المجموعة.", "السؤال يعمم الفكرة على المجموعة كلها."],
+    next: "التلميح التالي", clear: "مسح", language: "English"
+  }
+];
+let language = 0;
+let clue = 0;
+function render() {
+  const data = languages[language];
+  text.lang = hint.lang = data.lang;
+  text.dir = hint.dir = data.dir;
+  const active = document.createElement("mark");
+  text.replaceChildren(...data.parts.map((word, i) => {
+    if (i !== clue * 2) return document.createTextNode(word);
+    active.textContent = word;
+    return active;
+  }));
+  hint.textContent = data.clues[clue];
+  for (const key of ["next", "language", "clear"]) {
+    const control = document.getElementById(key === "clear" ? "hide" : key);
+    control.lang = key === "language" ? languages[1 - language].lang : data.lang;
+    control.textContent = data[key];
+  }
+  pointer.pointTo(active);
+}
+document.querySelector("#next").onclick = () => { clue = (clue + 1) % 2; render(); };
+document.querySelector("#language").onclick = () => { language = 1 - language; clue = Math.max(clue, 0); render(); };
+document.querySelector("#hide").onclick = () => {
+  pointer.clear();
+  text.textContent = text.textContent;
+  hint.textContent = "";
+  clue = -1;
+};
+render();
+</script>
+</html>

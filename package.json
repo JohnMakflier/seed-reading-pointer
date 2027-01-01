@@ -1,0 +1,11 @@
+{
+  "name": "seed-reading-pointer",
+  "version": "0.1.0",
+  "description": "A small, dependency-free visual guide that follows highlighted text in the reading margin.",
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js", "geometry.js", "example"],
+  "scripts": { "test": "node --test" },
+  "license": "MIT",
+  "keywords": ["reading", "accessibility", "dom", "bidi"]
+}
